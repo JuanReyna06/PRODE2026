@@ -233,7 +233,7 @@ export function KnockoutLeaderboard({
             <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
               <Trophy className="w-3 h-3" /> Fase eliminatoria
             </span>
-            <span className="text-xs font-bold text-slate-700">{played}/63 partidos</span>
+            <span className="text-xs font-bold text-slate-700">{played}/31 partidos</span>
           </div>
           <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
             <div

@@ -15,6 +15,13 @@
   .font-display {
     font-family: 'Barlow Condensed', sans-serif;
   }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @keyframes confetti {

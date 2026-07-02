@@ -1,10 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
 import { useEffect } from 'react'
 import type { KnockoutMatch } from '@/types'
+
+const ROUNDS: { key: KnockoutMatch['round']; label: string }[] = [
+  { key: 'R16', label: '16avos de final' },
+  { key: 'OCT', label: 'Octavos de final' },
+  { key: 'QF', label: 'Cuartos de final' },
+  { key: 'SF', label: 'Semifinales' },
+  { key: 'F', label: 'Final' },
+]
 
 // ── Banderas via flagcdn ──────────────────────────────────────────────────────
 const FLAG_MAP: Record<string, string> = {
@@ -278,11 +286,17 @@ function RoundSection({
         <span className="text-xs font-black text-slate-500 uppercase tracking-widest px-2">{title}</span>
         <div className="h-px flex-1 bg-slate-200" />
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        {matches.map((m) => (
-          <MatchCard key={m.id} match={m} onClick={() => onSelect(m)} />
-        ))}
-      </div>
+      {matches.length === 0 ? (
+        <div className="py-10 text-center text-xs text-slate-400 bg-white rounded-xl border border-dashed border-slate-200">
+          Se define al completar la ronda anterior
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          {matches.map((m) => (
+            <MatchCard key={m.id} match={m} onClick={() => onSelect(m)} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -290,36 +304,85 @@ function RoundSection({
 // ── Componente principal ──────────────────────────────────────────────────────
 export function KnockoutBracket({ matches }: { matches: KnockoutMatch[] }) {
   const [selected, setSelected] = useState<KnockoutMatch | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
-  const byRound = {
-    R16: matches.filter((m) => m.round === 'R16'),
-    QF:  matches.filter((m) => m.round === 'QF'),
-    SF:  matches.filter((m) => m.round === 'SF'),
-    F:   matches.filter((m) => m.round === 'F'),
-  }
+  const byRound = ROUNDS.map((r) => ({
+    ...r,
+    matches: matches.filter((m) => m.round === r.key),
+  }))
 
   const playedCount = matches.filter((m) => m.status === 'finished').length
 
+  function scrollToIndex(i: number) {
+    const el = scrollRef.current
+    if (!el) return
+    const clamped = Math.max(0, Math.min(i, ROUNDS.length - 1))
+    el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' })
+  }
+
+  function handleScroll() {
+    const el = scrollRef.current
+    if (!el || el.clientWidth === 0) return
+    setActiveIndex(Math.round(el.scrollLeft / el.clientWidth))
+  }
+
   return (
     <>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Stats rápido */}
         <div className="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between">
           <span className="text-xs text-slate-500">Fase eliminatoria</span>
           <span className="text-xs font-bold text-slate-700">{playedCount} partidos jugados</span>
         </div>
-        {byRound.R16.length > 0 && (
-          <RoundSection title="16avos de final" matches={byRound.R16} onSelect={setSelected} />
-        )}
-        {byRound.QF.length > 0 && (
-          <RoundSection title="Cuartos de final" matches={byRound.QF} onSelect={setSelected} />
-        )}
-        {byRound.SF.length > 0 && (
-          <RoundSection title="Semifinales" matches={byRound.SF} onSelect={setSelected} />
-        )}
-        {byRound.F.length > 0 && (
-          <RoundSection title="Final" matches={byRound.F} onSelect={setSelected} />
-        )}
+
+        {/* Carrusel de rondas */}
+        <div className="relative flex items-center gap-1">
+          <button
+            onClick={() => scrollToIndex(activeIndex - 1)}
+            disabled={activeIndex === 0}
+            className="hidden sm:flex flex-shrink-0 w-7 h-7 items-center justify-center rounded-full bg-white border border-slate-200 disabled:opacity-30"
+            aria-label="Ronda anterior"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <div
+            ref={scrollRef}
+            onScroll={handleScroll}
+            className="flex-1 flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"
+          >
+            {byRound.map((r) => (
+              <div key={r.key} className="w-full flex-none snap-center">
+                <RoundSection title={r.label} matches={r.matches} onSelect={setSelected} />
+              </div>
+            ))}
+          </div>
+
+          <button
+            onClick={() => scrollToIndex(activeIndex + 1)}
+            disabled={activeIndex === ROUNDS.length - 1}
+            className="hidden sm:flex flex-shrink-0 w-7 h-7 items-center justify-center rounded-full bg-white border border-slate-200 disabled:opacity-30"
+            aria-label="Ronda siguiente"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Dots */}
+        <div className="flex justify-center gap-1.5">
+          {byRound.map((r, i) => (
+            <button
+              key={r.key}
+              onClick={() => scrollToIndex(i)}
+              className={cn(
+                'h-1.5 rounded-full transition-all',
+                activeIndex === i ? 'w-5 bg-slate-700' : 'w-1.5 bg-slate-300',
+              )}
+              aria-label={r.label}
+            />
+          ))}
+        </div>
       </div>
 
       {selected && (

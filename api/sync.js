@@ -22,9 +22,11 @@ const TEAM_MAP = {
 
 const ROUND_MAP = {
   'Round of 32': 'R16',
-  'Round of 16': 'QF',
-  'Quarter-final': 'SF',
-  'Semi-final': 'F',
+  'Round of 16': 'OCT',
+  'Quarter-final': 'QF',
+  'Quarter-finals': 'QF',
+  'Semi-final': 'SF',
+  'Semi-finals': 'SF',
   'Final': 'F',
 }
 
