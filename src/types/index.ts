@@ -32,7 +32,7 @@ export interface Match {
 
 export interface KnockoutMatch {
   id: number;
-  round: 'R16' | 'OCT' | 'QF' | 'SF' | 'F';
+  round: 'R16' | 'OCT' | 'QF' | 'SF' | 'TP' | 'F';
   match_order: number;
   home_code: string | null;
   away_code: string | null;

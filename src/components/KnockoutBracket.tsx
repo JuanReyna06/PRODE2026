@@ -11,6 +11,7 @@ const ROUNDS: { key: KnockoutMatch['round']; label: string }[] = [
   { key: 'OCT', label: 'Octavos de final' },
   { key: 'QF', label: 'Cuartos de final' },
   { key: 'SF', label: 'Semifinales' },
+  { key: 'TP', label: 'Tercer puesto' },
   { key: 'F', label: 'Final' },
 ]
 
