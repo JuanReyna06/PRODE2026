@@ -49,4 +49,6 @@ dist-ssr
 .DS_Store
 Thumbs.db
 .vercel
-.env*
+
+# Imagenes sueltas en la raiz
+/WhatsApp*.jpeg
