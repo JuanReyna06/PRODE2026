@@ -2,11 +2,9 @@
 
 Prode del Mundial 2026: cada participante carga sus pronósticos, la app los puntúa contra los resultados reales y arma la tabla de posiciones. Cubre la fase de grupos y las eliminatorias completas, incluido el partido por el tercer puesto.
 
-**Demo:** [completar con la URL de Vercel]
+**Demo:** https://prode2026-beta.vercel.app/
 
-![Captura de la tabla de posiciones](docs/captura-posiciones.png)
-<!-- Sacá una captura de la app funcionando, guardala en docs/ y actualizá la ruta de arriba.
-     Un README con imagen se lee muchísimo más que uno sin imagen. -->
+![Bracket de eliminatorias](docs/captura-llaves.png)
 
 ## Qué hace
 
